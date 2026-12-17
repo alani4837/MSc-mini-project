@@ -7,6 +7,8 @@
 |---|---|---|
 | 1 | `01_download_data.py` | Κατεβάζει από το MAMA-MIA (Synapse) **όλες τις φάσεις DCE**, το expert mask και το patient info για τα 25 cases του `DATA/selected_cases.csv` |
 | 2 | `02_crop_images.py` | Κόβει κάθε φάση και τη μάσκα με τρεις τρόπους: γύρω από τον μαστό, σφιχτά γύρω από τον όγκο, και σε σταθερό παράθυρο 200×200 γύρω από τον όγκο |
+| 3 | `03_preprocess.py` | Preprocessing σε κάθε crop: subtraction (post1 − pre), normalisation στο [0, 1], Gaussian filter |
+| 4 | `04_segment.py` | Segmentation με Otsu, k-means και 3D region growing, morphology, metrics (Dice, IoU, Precision, Recall), overlays |
 
 ## Βήμα 2: τα τρία crops
 
@@ -38,6 +40,80 @@ results/crop_checks/<CASE>.png      εικόνα ελέγχου για κάθε 
 αντιστοιχούν στους άξονες 0, 1, 2. Αυτό επιβεβαιώθηκε: η μάσκα του ειδικού είναι μέσα στο κουτί
 του μαστού σε όλα τα 25 cases.
 
+## Βήμα 3: preprocessing
+
+Για κάθε case και κάθε crop (breast, tumour, window200):
+
+1. **Subtraction:** πρώτη post-contrast φάση μείον την pre-contrast (`_0001 − _0000`). Ο όγκος παίρνει
+   σκιαγραφικό και φωτίζεται, ενώ το λίπος και το μεγαλύτερο μέρος του φόντου μένουν σκοτεινά.
+2. **Normalisation:** οι τιμές ανάμεσα στο 1ο και στο 99.9ο percentile του crop πάνε στο [0, 1],
+   ό,τι είναι έξω κόβεται (`LOW_PCT`, `HIGH_PCT`).
+3. **Gaussian filter:** sigma = 1 mm (`SIGMA_MM`). Το sigma μετατρέπεται σε voxels για κάθε άξονα
+   ξεχωριστά, γιατί οι slices είναι πιο χοντρές από τα pixels (π.χ. 0.7 mm pixel, 2 mm slice).
+
+Για έλεγχο υπολογίζω το CNR (contrast-to-noise ratio): (μέσος όρος μέσα στον όγκο − μέσος όρος έξω) /
+τυπική απόκλιση έξω. Δεν αλλάζει με offset ή κλίμακα, οπότε μπορώ να συγκρίνω την αρχική εικόνα με την
+επεξεργασμένη. Median στα 25 cases:
+
+| Crop | post1 μόνο | subtraction | μετά το preprocessing | cases που βελτιώθηκαν |
+|---|---|---|---|---|
+| breast | 4.75 | 5.07 | 4.87 | 16/25 |
+| tumour | 3.42 | 4.53 | 5.11 | 23/25 |
+| window200 | 4.50 | 6.00 | 6.67 | 20/25 |
+
+Στο breast crop το κέρδος είναι μικρό, γιατί η καρδιά παίρνει πολύ σκιαγραφικό και φωτίζεται κι αυτή.
+Σε μερικά cases (π.χ. DUKE_120) υπάρχει κίνηση ανάμεσα στις φάσεις και η subtraction αφήνει φωτεινές άκρες.
+
+Αποτελέσματα:
+
+```
+DATA/preprocessed/<crop>/<CASE>/<CASE>_prep.nii.gz   float32, ίδιο grid και affine με το crop
+DATA/preprocessed/<crop>/<CASE>/<CASE>_mask.nii.gz   αντίγραφο της μάσκας του crop
+DATA/preprocessed/preprocess_summary.csv             percentiles, sigma σε voxels και CNR ανά case
+results/preprocess_checks/<CASE>.png                 όλα τα στάδια δίπλα-δίπλα (window200)
+```
+
+## Βήμα 4: segmentation
+
+Όλες οι μέθοδοι τρέχουν σε 3D, πάνω στο preprocessed crop:
+
+- **Otsu thresholding:** ένα κατώφλι Otsu για όλο το crop.
+- **k-means:** k-means με 3 clusters στις τιμές των voxels (φόντο, φυσιολογικός ιστός που παίρνει
+  σκιαγραφικό, όγκος). Ο πιο φωτεινός cluster είναι ο όγκος. Με 2 clusters και μόνο την ένταση, το
+  k-means δίνει σχεδόν ό,τι και το Otsu, γι' αυτό πήρα 3.
+- **3D region growing:** ξεκινά από ένα seed και κρατά όλα τα voxels που συνδέονται με αυτό και έχουν
+  τιμή τουλάχιστον 0.6 × την τιμή του seed. Το seed προσομοιώνει ένα κλικ πάνω στον όγκο: το πιο
+  φωτεινό voxel σε απόσταση 5 mm από το κέντρο του bounding box της μάσκας. Πρώτα δοκίμασα μια
+  adaptive εκδοχή (mean ± k·std που ενημερώνεται σε κάθε βήμα), αλλά ή σταματούσε πολύ νωρίς ή
+  απλωνόταν σε όλο το crop. Το 0.6 το διάλεξα ανάμεσα σε 0.4/0.5/0.6/0.7 πάνω στα ίδια 25 cases,
+  άρα τα νούμερα του region growing είναι λίγο αισιόδοξα.
+
+**Morphology** (ίδια για όλες τις μεθόδους): opening, closing, hole filling ανά slice. Μετά κρατάω το
+connected component που περιέχει το κλικ (ή το πιο κοντινό). Έτσι όλες οι μέθοδοι παίρνουν το ίδιο
+prompt: το κουτί (crop) και ένα κλικ. Κρατάω και το Dice με τον απλό κανόνα «το μεγαλύτερο component»,
+χωρίς κλικ, για σύγκριση: εκεί το Otsu και το k-means πιάνουν συχνά την καρδιά.
+
+Median Dice στα 25 cases:
+
+| Crop | Otsu | k-means | Region growing |
+|---|---|---|---|
+| Breast box | 0.20 | 0.61 | 0.81 |
+| Tumour box (+10 mm) | 0.74 | 0.81 | 0.78 |
+| 200×200 window | 0.42 | 0.68 | 0.79 |
+
+Με το μεγαλύτερο component αντί για το κλικ, το Otsu και το k-means πέφτουν στο 0.00–0.21 στο breast box
+και στο window, ενώ στο tumour box μένουν ίδια (0.74 και 0.81). Δηλαδή το Otsu και το k-means χρειάζονται
+σφιχτό κουτί, ενώ το region growing δουλεύει περίπου το ίδιο με όποιο κουτί, γιατί στηρίζεται στο κλικ.
+
+Αποτελέσματα:
+
+```
+results/metrics.csv           Dice, IoU, Precision, Recall ανά case, crop και μέθοδο
+results/metrics_summary.csv   median και mean ανά crop και μέθοδο
+results/dice_boxplot.png      Dice ανά μέθοδο και crop
+results/overlays/<CASE>.png   γραμμές = crops, στήλες = μέθοδοι (πράσινο = ειδικός, κόκκινο = μέθοδος)
+```
+
 ## Πώς τρέχει
 
 ```
@@ -46,6 +122,8 @@ python -m venv .venv
 pip install -r requirements.txt
 python 01_download_data.py
 python 02_crop_images.py
+python 03_preprocess.py
+python 04_segment.py
 ```
 
 Για το βήμα 1 χρειάζεται ένα Synapse token σε αρχείο `.env` (σε αυτόν ή σε γονικό φάκελο):
