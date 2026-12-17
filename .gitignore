@@ -229,3 +229,4 @@ PRESENTATIONS/
 # Kept local only
 REPORTS/
 make_slide_figures.py
+results/slides/
