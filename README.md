@@ -9,6 +9,7 @@
 | 2 | `02_crop_images.py` | Κόβει κάθε φάση και τη μάσκα με τρεις τρόπους: γύρω από τον μαστό, σφιχτά γύρω από τον όγκο, και σε σταθερό παράθυρο 200×200 γύρω από τον όγκο |
 | 3 | `03_preprocess.py` | Preprocessing σε κάθε crop: subtraction (post1 − pre), normalisation στο [0, 1], Gaussian filter |
 | 4 | `04_segment.py` | Segmentation με Otsu, k-means και 3D region growing, morphology, metrics (Dice, IoU, Precision, Recall), overlays |
+| 5 | `05_click_sensitivity.py` | Μετακινεί το κλικ και μετράει πόσο αλλάζει το Dice κάθε μεθόδου |
 
 ## Βήμα 2: τα τρία crops
 
@@ -114,6 +115,24 @@ results/dice_boxplot.png      Dice ανά μέθοδο και crop
 results/overlays/<CASE>.png   γραμμές = crops, στήλες = μέθοδοι (πράσινο = ειδικός, κόκκινο = μέθοδος)
 ```
 
+## Βήμα 5: πόσο επηρεάζει το κλικ
+
+Μετακινώ το κλικ 2, 5, 10, 15 και 20 mm από το κέντρο, σε 20 τυχαίες κατευθύνσεις ανά case, και δοκιμάζω και
+20 τυχαία κλικ οπουδήποτε μέσα στον όγκο. Όλα τα άλλα μένουν όπως στο βήμα 4. Δύο εκδοχές: **snap** (το seed
+είναι το πιο φωτεινό voxel κοντά στο κλικ, όπως στο βήμα 4) και **exact** (το seed είναι το ίδιο το voxel του κλικ).
+
+Median Dice του region growing στο breast box:
+
+| | 0 mm | 5 mm | 10 mm | 15 mm | 20 mm | οπουδήποτε στον όγκο |
+|---|---|---|---|---|---|---|
+| snap | 0.81 | 0.76 | 0.71 | 0.61 | 0.44 | 0.75 |
+| exact | 0.72 | 0.60 | 0.28 | 0.15 | 0.06 | 0.55 |
+
+Με το snap, ένα λάθος έως 5 mm αλλάζει λίγο το αποτέλεσμα. Χωρίς αυτό, το region growing είναι πολύ ευαίσθητο στο
+κλικ. Το Otsu και το k-means σχεδόν δεν αλλάζουν μέχρι τα 10 mm, γιατί το κλικ διαλέγει μόνο ποιο κομμάτι θα κρατήσω.
+
+Αποτελέσματα: `results/click_sensitivity.csv`, `click_sensitivity_summary.csv`, `click_sensitivity.png`.
+
 ## Πώς τρέχει
 
 ```
@@ -124,6 +143,7 @@ python 01_download_data.py
 python 02_crop_images.py
 python 03_preprocess.py
 python 04_segment.py
+python 05_click_sensitivity.py
 ```
 
 Για το βήμα 1 χρειάζεται ένα Synapse token σε αρχείο `.env` (σε αυτόν ή σε γονικό φάκελο):
