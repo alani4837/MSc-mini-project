@@ -11,17 +11,23 @@ The Synapse token is read from a .env file (this folder or a parent folder)
 with one line:  SYNAPSE_AUTH_TOKEN=<your token>
 
 Usage:
-    python 01_download_data.py
+    python 01_download_data.py          the 25 cases
+    python 01_download_data.py test     the test cases (see case_set.py)
 """
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
 import synapseclient
 
+from case_set import CASES_CSV
+
 # Synapse IDs of the MAMA-MIA folders (https://www.synapse.org/Synapse:syn60868042)
 IMAGES_DIR = "syn64871114"
 EXPERT_SEG_DIR = "syn64871175"
 PATIENT_INFO_DIR = "syn64889927"
+
+CASES_AT_ONCE = 4               # cases that download at the same time
 
 HERE = Path(__file__).parent
 RAW = HERE.parent / "DATA"          # shared data folder: miniProject/DATA
@@ -52,10 +58,10 @@ def main():
     token = read_token()
     syn.login(authToken=token) if token else syn.login()
 
-    cases = pd.read_csv(RAW / "selected_cases.csv")["patient_id"].tolist()
+    cases = pd.read_csv(CASES_CSV)["patient_id"].tolist()
     print(f"{len(cases)} cases")
 
-    for case in cases:
+    def get_case(case):
         # every DCE phase in the case folder
         case_folder = syn.findEntityId(case, IMAGES_DIR)
         phases = sorted(syn.getChildren(case_folder, includeTypes=["file"]), key=lambda c: c["name"])
@@ -67,7 +73,18 @@ def main():
             if not (RAW / sub / name).exists():
                 download(syn, syn.findEntityId(name, parent), name, RAW / sub)
 
-        print(f"{case}: {len(phases)} phases ({status.count('new')} downloaded, {status.count('skip')} already there)")
+        print(f"{case}: {len(phases)} phases ({status.count('new')} downloaded, "
+              f"{status.count('skip')} already there)", flush=True)
+
+    failed = []
+    with ThreadPoolExecutor(CASES_AT_ONCE) as pool:
+        jobs = {case: pool.submit(get_case, case) for case in cases}
+        for case, job in jobs.items():
+            if job.exception():
+                failed.append(case)
+                print(f"{case}: FAILED ({type(job.exception()).__name__})", flush=True)
+    if failed:
+        raise SystemExit(f"{len(failed)} cases failed. Run the script again: files already here are skipped.")
 
     print("Done.")
 

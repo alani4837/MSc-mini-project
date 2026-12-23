@@ -19,7 +19,8 @@ Output (in miniProject/DATA/preprocessed):
 and a check figure per case in FINAL/results/preprocess_checks/<CASE>.png
 
 Usage:
-    python 03_preprocess.py
+    python 03_preprocess.py          the 25 cases
+    python 03_preprocess.py test     the test cases (see case_set.py)
 """
 from pathlib import Path
 
@@ -31,6 +32,8 @@ import numpy as np
 import pandas as pd
 from scipy.ndimage import gaussian_filter
 
+from case_set import CASES_CSV, RESULTS, SUFFIX
+
 LOW_PCT, HIGH_PCT = 1.0, 99.9          # normalisation percentiles
 SIGMA_MM = 1.0                         # Gaussian sigma in mm
 CROP_TYPES = ["breast", "tumour", "window200"]
@@ -39,7 +42,7 @@ HERE = Path(__file__).parent
 DATA = HERE.parent / "DATA"
 CROPS = DATA / "crops"
 OUT = DATA / "preprocessed"
-CHECKS = HERE / "results" / "preprocess_checks"
+CHECKS = RESULTS / "preprocess_checks"
 
 
 def subtraction(pre, post):
@@ -87,7 +90,7 @@ def check_figure(case, pre, post, sub, norm, prep, mask):
 
 
 def main():
-    cases = pd.read_csv(DATA / "selected_cases.csv")["patient_id"].tolist()
+    cases = pd.read_csv(CASES_CSV)["patient_id"].tolist()
     rows = []
     for case in cases:
         for crop in CROP_TYPES:
@@ -128,7 +131,7 @@ def main():
               + "  ".join(f"{x['crop']} {x['cnr_post1']} -> {x['cnr_preprocessed']}" for x in r))
 
     table = pd.DataFrame(rows)
-    table.to_csv(OUT / "preprocess_summary.csv", index=False)
+    table.to_csv(OUT / f"preprocess_summary{SUFFIX}.csv", index=False)
     print("\nMedian CNR: post1 -> subtraction -> preprocessed (cases where preprocessing beats post1)")
     for crop, g in table.groupby("crop", sort=False):
         better = (g["cnr_preprocessed"] > g["cnr_post1"]).sum()

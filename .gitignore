@@ -230,3 +230,8 @@ PRESENTATIONS/
 REPORTS/
 make_slide_figures.py
 results/slides/
+
+# Per-case pictures of the test set (about 80 MB, made again by running the scripts with "test")
+results/test/crop_checks/
+results/test/preprocess_checks/
+results/test/overlays/

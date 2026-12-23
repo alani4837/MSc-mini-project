@@ -21,7 +21,8 @@ Output (in miniProject/DATA/crops):
 and a check figure per case in FINAL/results/crop_checks/<CASE>.png
 
 Usage:
-    python 02_crop_images.py
+    python 02_crop_images.py          the 25 cases
+    python 02_crop_images.py test     the test cases (see case_set.py)
 """
 import json
 from pathlib import Path
@@ -34,13 +35,15 @@ import numpy as np
 import pandas as pd
 from matplotlib.patches import Rectangle
 
+from case_set import CASES_CSV, RESULTS, SUFFIX
+
 MARGIN_MM = 10.0                       # margin around the tumour box
 WINDOW_PX = 200                        # size of the fixed window around the tumour (in-plane)
 
 HERE = Path(__file__).parent
 DATA = HERE.parent / "DATA"
 CROPS = DATA / "crops"
-CHECKS = HERE / "results" / "crop_checks"
+CHECKS = RESULTS / "crop_checks"
 
 
 def breast_box(info, shape):
@@ -112,7 +115,7 @@ def check_figure(case, post, mask, bbox, tbox, wbox):
 
 
 def main():
-    cases = pd.read_csv(DATA / "selected_cases.csv")["patient_id"].tolist()
+    cases = pd.read_csv(CASES_CSV)["patient_id"].tolist()
     rows = []
     for case in cases:
         phase_files = sorted((DATA / "images" / case).glob(f"{case}_*.nii.gz"))
@@ -161,7 +164,7 @@ def main():
               f" | window {rows[-1]['window_shape']} ({rows[-1]['window_mm']} mm)")
 
     table = pd.DataFrame(rows)
-    table.to_csv(CROPS / "crop_boxes.csv", index=False)
+    table.to_csv(CROPS / f"crop_boxes{SUFFIX}.csv", index=False)
     print(f"\n{len(table)} cases cropped. Mask fully inside the breast crop: "
           f"{table['mask_inside_breast_crop'].sum()}/{len(table)}, tumour crop: "
           f"{table['mask_inside_tumour_crop'].sum()}/{len(table)}, window: "

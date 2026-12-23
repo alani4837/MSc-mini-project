@@ -133,6 +133,27 @@ Median Dice του region growing στο breast box:
 
 Αποτελέσματα: `results/click_sensitivity.csv`, `click_sensitivity_summary.csv`, `click_sensitivity.png`.
 
+## Test set: 100 νέα cases
+
+Τις ρυθμίσεις τις διάλεξα πάνω στα 25 cases. Για δίκαιο έλεγχο έτρεξα τα ίδια βήματα σε 100 νέα cases, 25 τυχαία
+από κάθε συλλογή (DUKE, ISPY1, ISPY2, NACT), χωρίς να αλλάξω καμία ρύθμιση.
+
+**Κύριο αποτέλεσμα: region growing στο breast box με ένα κλικ, median Dice 0.82** (95% διάστημα 0.78-0.85). Στα 25 ήταν 0.81.
+
+Median Dice στα 100 νέα cases (σε παρένθεση τα 25):
+
+| | Otsu | k-means | Region growing |
+|---|---|---|---|
+| breast | 0.39 (0.20) | 0.65 (0.61) | **0.82** (0.81) |
+| tumour | 0.81 (0.74) | 0.82 (0.81) | 0.79 (0.78) |
+| window200 | 0.47 (0.42) | 0.72 (0.68) | 0.82 (0.79) |
+
+Με κλικ οπουδήποτε μέσα στον όγκο το region growing δίνει 0.81 στο breast box. Σε 18 από τα 100 cases το Dice είναι
+κάτω από 0.5: σε 13 η περιοχή απλώνεται έξω από τον όγκο και σε 5 βρίσκει μόνο ένα κομμάτι του.
+
+Το `pick_test_cases.py` διαλέγει τα cases και το `case_set.py` ορίζει σε ποια cases δουλεύει κάθε script. Με τη λέξη
+`test` κάθε βήμα τρέχει στα νέα cases, π.χ. `python 04_segment.py test`, και τα αποτελέσματα πάνε στο `results/test/`.
+
 ## Πώς τρέχει
 
 ```

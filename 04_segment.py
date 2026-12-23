@@ -34,7 +34,8 @@ Output:
     results/overlays/<CASE>.png    one figure per case (rows = crops, columns = methods)
 
 Usage:
-    python 04_segment.py
+    python 04_segment.py          the 25 cases
+    python 04_segment.py test     the test cases (see case_set.py)
 """
 from pathlib import Path
 
@@ -48,6 +49,8 @@ from scipy import ndimage
 from skimage.filters import threshold_otsu
 from sklearn.cluster import KMeans
 
+from case_set import CASES_CSV, RESULTS
+
 K_CLUSTERS = 3                  # k-means clusters; the brightest one is the tumour
 KMEANS_SAMPLE = 200_000         # voxels used to fit k-means (fitting on millions is slow)
 SEED_RADIUS_MM = 5.0            # the seed is the brightest voxel this close to the click
@@ -59,7 +62,6 @@ COLOURS = {"Otsu": "#257de0", "k-means": "#f47230", "Region growing": "#00b894"}
 HERE = Path(__file__).parent
 DATA = HERE.parent / "DATA"
 PREP = DATA / "preprocessed"
-RESULTS = HERE / "results"
 OVERLAYS = RESULTS / "overlays"
 BALL = ndimage.generate_binary_structure(3, 1)     # 6-connected neighbourhood
 
@@ -215,7 +217,7 @@ def dice_boxplot(table):
 # ---------- main ----------
 
 def main():
-    cases = pd.read_csv(DATA / "selected_cases.csv")["patient_id"].tolist()
+    cases = pd.read_csv(CASES_CSV)["patient_id"].tolist()
     rows = []
     for case in cases:
         images, masks, segs, seeds = {}, {}, {}, {}
@@ -250,7 +252,7 @@ def main():
                .agg(["median", "mean"]).round(3))
     summary.to_csv(RESULTS / "metrics_summary.csv")
     dice_boxplot(table)
-    print("\nMedian over 25 cases (final = morphology + component at the click):")
+    print(f"\nMedian over {len(cases)} cases (final = morphology + component at the click):")
     print(table.groupby(["crop", "method"], sort=False)[["dice", "iou", "precision", "recall",
                                                          "dice_raw", "dice_largest_component"]].median().round(2))
 

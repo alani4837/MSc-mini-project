@@ -17,7 +17,7 @@ Two ways to use the click:
 A click cannot fall outside the crop: it is moved to the nearest voxel of the crop
 (column `clipped`, it happens mostly in the tumour box).
 
-The numbers come from the same 25 cases that were used to choose the settings of step 4.
+Without `test`, the numbers come from the 25 cases that were used to choose the settings of step 4.
 
 Output:
     results/click_sensitivity.csv           one row per case, crop, method, test and click
@@ -25,7 +25,8 @@ Output:
     results/click_sensitivity.png           Dice against the distance of the click
 
 Usage:
-    python 05_click_sensitivity.py              all cases
+    python 05_click_sensitivity.py              the 25 cases
+    python 05_click_sensitivity.py test         the test cases (see case_set.py)
     python 05_click_sensitivity.py DUKE_428     only these cases (prints, saves nothing)
 """
 import importlib.util
@@ -39,6 +40,8 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 from scipy import ndimage
+
+from case_set import CASES_CSV
 
 DISTANCES_MM = [0, 2, 5, 10, 15, 20]
 DRAWS = 20                      # random clicks per case and distance
@@ -85,7 +88,8 @@ def make_clicks(gt, spacing, case_number):
 
 def snap(img, click, spacing, radius_mm):
     """Brightest voxel in a small box around the click (same rule as find_seed in step 4)."""
-    r = np.ceil(radius_mm / spacing).astype(int)
+    # float32 as in step 4: with float64, 5 mm / 0.8333 mm can round up to 7 voxels instead of 6
+    r = np.ceil(radius_mm / np.asarray(spacing, dtype=np.float32)).astype(int)
     lo, hi = np.maximum(click - r, 0), np.minimum(click + r + 1, img.shape)
     box = img[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]
     return tuple(int(v) for v in lo + np.unravel_index(box.argmax(), box.shape))
@@ -205,8 +209,9 @@ def figure(s4, summary, path):
 
 def main():
     s4 = load_step4()
-    cases = pd.read_csv(s4.DATA / "selected_cases.csv")["patient_id"].tolist()
-    chosen = sys.argv[1:] or cases
+    cases = pd.read_csv(CASES_CSV)["patient_id"].tolist()
+    only = [a for a in sys.argv[1:] if a != "test"]     # case names, for a quick look
+    chosen = only or cases
     # the biggest crops first, so that the slow jobs do not end up last
     jobs = [(c, cases.index(c), crop) for crop in ["breast", "window200", "tumour"] for c in chosen]
     parts = Parallel(n_jobs=min(JOBS, len(jobs)), verbose=5)(delayed(run_crop)(*j) for j in jobs)
@@ -224,7 +229,7 @@ def main():
     print("Median Dice (distance -1 = a click anywhere in the tumour)")
     print(summary.pivot_table(index=["use", "crop", "method"], columns="distance_mm",
                               values="median_dice", sort=False).round(2).to_string())
-    if sys.argv[1:]:
+    if only:
         return
     table.to_csv(s4.RESULTS / "click_sensitivity.csv", index=False)
     summary.to_csv(s4.RESULTS / "click_sensitivity_summary.csv", index=False)

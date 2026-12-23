@@ -1,0 +1,127 @@
+test,use,crop,method,distance_mm,median_dice,median_worst_click,median_range,seeds_in_tumour,clicks_clipped
+distance,snap,breast,Otsu,0.0,0.391,0.391,0.0,0.97,0.0
+distance,snap,breast,k-means,0.0,0.657,0.657,0.0,0.97,0.0
+distance,snap,breast,Region growing,0.0,0.825,0.825,0.0,0.97,0.0
+distance,exact,breast,Otsu,0.0,0.416,0.416,0.0,0.81,0.0
+distance,exact,breast,k-means,0.0,0.673,0.673,0.0,0.81,0.0
+distance,exact,breast,Region growing,0.0,0.611,0.611,0.0,0.81,0.0
+distance,snap,breast,Otsu,2.0,0.408,0.368,0.0,0.97,0.0
+distance,snap,breast,k-means,2.0,0.657,0.657,0.0,0.97,0.0
+distance,snap,breast,Region growing,2.0,0.82,0.808,0.011,0.97,0.0
+distance,exact,breast,Otsu,2.0,0.416,0.416,0.0,0.788,0.0
+distance,exact,breast,k-means,2.0,0.673,0.673,0.0,0.788,0.0
+distance,exact,breast,Region growing,2.0,0.583,0.169,0.133,0.788,0.0
+distance,snap,breast,Otsu,5.0,0.416,0.368,0.0,0.962,0.0
+distance,snap,breast,k-means,5.0,0.657,0.657,0.0,0.962,0.0
+distance,snap,breast,Region growing,5.0,0.813,0.775,0.033,0.962,0.0
+distance,exact,breast,Otsu,5.0,0.391,0.368,0.0,0.781,0.0
+distance,exact,breast,k-means,5.0,0.657,0.657,0.0,0.781,0.0
+distance,exact,breast,Region growing,5.0,0.552,0.05,0.354,0.781,0.0
+distance,snap,breast,Otsu,10.0,0.416,0.258,0.0,0.96,0.0
+distance,snap,breast,k-means,10.0,0.638,0.617,0.0,0.96,0.0
+distance,snap,breast,Region growing,10.0,0.819,0.753,0.081,0.96,0.0
+distance,exact,breast,Otsu,10.0,0.414,0.164,0.0,0.609,0.0
+distance,exact,breast,k-means,10.0,0.629,0.513,0.0,0.609,0.0
+distance,exact,breast,Region growing,10.0,0.399,0.018,0.75,0.609,0.0
+distance,snap,breast,Otsu,15.0,0.391,0.144,0.0,0.892,0.0
+distance,snap,breast,k-means,15.0,0.636,0.337,0.0,0.892,0.0
+distance,snap,breast,Region growing,15.0,0.777,0.242,0.371,0.892,0.0
+distance,exact,breast,Otsu,15.0,0.391,0.075,0.0,0.354,0.0
+distance,exact,breast,k-means,15.0,0.615,0.182,0.0,0.354,0.0
+distance,exact,breast,Region growing,15.0,0.179,0.009,0.676,0.354,0.0
+distance,snap,breast,Otsu,20.0,0.35,0.05,0.0,0.662,0.0
+distance,snap,breast,k-means,20.0,0.539,0.002,0.112,0.662,0.0
+distance,snap,breast,Region growing,20.0,0.464,0.023,0.703,0.662,0.0
+distance,exact,breast,Otsu,20.0,0.342,0.003,0.045,0.211,0.0
+distance,exact,breast,k-means,20.0,0.56,0.0,0.257,0.211,0.0
+distance,exact,breast,Region growing,20.0,0.054,0.007,0.32,0.211,0.0
+anywhere,snap,breast,Otsu,-1.0,0.444,0.266,0.0,0.986,0.0
+anywhere,snap,breast,k-means,-1.0,0.655,0.61,0.0,0.986,0.0
+anywhere,snap,breast,Region growing,-1.0,0.807,0.729,0.094,0.986,0.0
+anywhere,exact,breast,Otsu,-1.0,0.444,0.191,0.0,1.0,0.0
+anywhere,exact,breast,k-means,-1.0,0.655,0.526,0.0,1.0,0.0
+anywhere,exact,breast,Region growing,-1.0,0.651,0.06,0.644,1.0,0.0
+distance,snap,window200,Otsu,0.0,0.47,0.47,0.0,0.97,0.0
+distance,snap,window200,k-means,0.0,0.718,0.718,0.0,0.97,0.0
+distance,snap,window200,Region growing,0.0,0.825,0.825,0.0,0.97,0.0
+distance,exact,window200,Otsu,0.0,0.499,0.499,0.0,0.81,0.0
+distance,exact,window200,k-means,0.0,0.718,0.718,0.0,0.81,0.0
+distance,exact,window200,Region growing,0.0,0.616,0.616,0.0,0.81,0.0
+distance,snap,window200,Otsu,2.0,0.499,0.463,0.0,0.97,0.0
+distance,snap,window200,k-means,2.0,0.718,0.712,0.0,0.97,0.0
+distance,snap,window200,Region growing,2.0,0.823,0.812,0.014,0.97,0.0
+distance,exact,window200,Otsu,2.0,0.499,0.47,0.0,0.788,0.0
+distance,exact,window200,k-means,2.0,0.718,0.712,0.0,0.788,0.0
+distance,exact,window200,Region growing,2.0,0.601,0.285,0.168,0.788,0.0
+distance,snap,window200,Otsu,5.0,0.489,0.463,0.0,0.962,0.0
+distance,snap,window200,k-means,5.0,0.718,0.712,0.0,0.962,0.0
+distance,snap,window200,Region growing,5.0,0.816,0.796,0.032,0.962,0.0
+distance,exact,window200,Otsu,5.0,0.499,0.451,0.0,0.781,0.0
+distance,exact,window200,k-means,5.0,0.714,0.712,0.0,0.781,0.0
+distance,exact,window200,Region growing,5.0,0.599,0.1,0.382,0.781,0.0
+distance,snap,window200,Otsu,10.0,0.489,0.434,0.0,0.959,0.0
+distance,snap,window200,k-means,10.0,0.693,0.672,0.0,0.959,0.0
+distance,snap,window200,Region growing,10.0,0.817,0.757,0.073,0.959,0.0
+distance,exact,window200,Otsu,10.0,0.486,0.376,0.0,0.609,0.0
+distance,exact,window200,k-means,10.0,0.712,0.625,0.0,0.609,0.0
+distance,exact,window200,Region growing,10.0,0.436,0.028,0.688,0.609,0.0
+distance,snap,window200,Otsu,15.0,0.457,0.224,0.0,0.894,0.0
+distance,snap,window200,k-means,15.0,0.692,0.567,0.0,0.894,0.0
+distance,snap,window200,Region growing,15.0,0.781,0.293,0.318,0.894,0.0
+distance,exact,window200,Otsu,15.0,0.463,0.125,0.0,0.354,0.0
+distance,exact,window200,k-means,15.0,0.684,0.306,0.0,0.354,0.0
+distance,exact,window200,Region growing,15.0,0.186,0.013,0.661,0.354,0.0
+distance,snap,window200,Otsu,20.0,0.424,0.072,0.0,0.66,0.0
+distance,snap,window200,k-means,20.0,0.611,0.003,0.086,0.66,0.0
+distance,snap,window200,Region growing,20.0,0.48,0.032,0.644,0.66,0.0
+distance,exact,window200,Otsu,20.0,0.417,0.004,0.03,0.211,0.0
+distance,exact,window200,k-means,20.0,0.61,0.001,0.251,0.211,0.0
+distance,exact,window200,Region growing,20.0,0.077,0.01,0.429,0.211,0.0
+anywhere,snap,window200,Otsu,-1.0,0.499,0.376,0.0,0.982,0.0
+anywhere,snap,window200,k-means,-1.0,0.712,0.64,0.0,0.982,0.0
+anywhere,snap,window200,Region growing,-1.0,0.822,0.744,0.09,0.982,0.0
+anywhere,exact,window200,Otsu,-1.0,0.499,0.403,0.0,1.0,0.0
+anywhere,exact,window200,k-means,-1.0,0.71,0.535,0.0,1.0,0.0
+anywhere,exact,window200,Region growing,-1.0,0.671,0.095,0.576,1.0,0.0
+distance,snap,tumour,Otsu,0.0,0.812,0.812,0.0,0.97,0.0
+distance,snap,tumour,k-means,0.0,0.817,0.817,0.0,0.97,0.0
+distance,snap,tumour,Region growing,0.0,0.793,0.793,0.0,0.97,0.0
+distance,exact,tumour,Otsu,0.0,0.812,0.812,0.0,0.81,0.0
+distance,exact,tumour,k-means,0.0,0.817,0.817,0.0,0.81,0.0
+distance,exact,tumour,Region growing,0.0,0.667,0.667,0.0,0.81,0.0
+distance,snap,tumour,Otsu,2.0,0.812,0.812,0.0,0.974,0.0
+distance,snap,tumour,k-means,2.0,0.817,0.817,0.0,0.974,0.0
+distance,snap,tumour,Region growing,2.0,0.793,0.774,0.025,0.974,0.0
+distance,exact,tumour,Otsu,2.0,0.802,0.802,0.0,0.788,0.0
+distance,exact,tumour,k-means,2.0,0.817,0.817,0.0,0.788,0.0
+distance,exact,tumour,Region growing,2.0,0.675,0.456,0.144,0.788,0.0
+distance,snap,tumour,Otsu,5.0,0.812,0.812,0.0,0.962,0.0
+distance,snap,tumour,k-means,5.0,0.817,0.817,0.0,0.962,0.0
+distance,snap,tumour,Region growing,5.0,0.795,0.751,0.075,0.962,0.0
+distance,exact,tumour,Otsu,5.0,0.806,0.802,0.0,0.781,0.0
+distance,exact,tumour,k-means,5.0,0.817,0.817,0.0,0.781,0.0
+distance,exact,tumour,Region growing,5.0,0.691,0.311,0.334,0.781,0.0
+distance,snap,tumour,Otsu,10.0,0.812,0.812,0.0,0.958,0.0
+distance,snap,tumour,k-means,10.0,0.814,0.809,0.0,0.958,0.0
+distance,snap,tumour,Region growing,10.0,0.794,0.723,0.132,0.958,0.0
+distance,exact,tumour,Otsu,10.0,0.812,0.812,0.0,0.609,0.0
+distance,exact,tumour,k-means,10.0,0.814,0.809,0.0,0.609,0.0
+distance,exact,tumour,Region growing,10.0,0.555,0.155,0.548,0.609,0.0
+distance,snap,tumour,Otsu,15.0,0.802,0.766,0.0,0.892,0.0
+distance,snap,tumour,k-means,15.0,0.796,0.762,0.0,0.892,0.0
+distance,snap,tumour,Region growing,15.0,0.776,0.457,0.29,0.892,0.0
+distance,exact,tumour,Otsu,15.0,0.777,0.722,0.0,0.354,0.0
+distance,exact,tumour,k-means,15.0,0.779,0.74,0.0,0.354,0.0
+distance,exact,tumour,Region growing,15.0,0.321,0.137,0.57,0.354,0.0
+distance,snap,tumour,Otsu,20.0,0.745,0.008,0.238,0.658,0.009
+distance,snap,tumour,k-means,20.0,0.718,0.005,0.406,0.658,0.009
+distance,snap,tumour,Region growing,20.0,0.592,0.136,0.596,0.658,0.009
+distance,exact,tumour,Otsu,20.0,0.702,0.0,0.581,0.211,0.009
+distance,exact,tumour,k-means,20.0,0.724,0.0,0.528,0.211,0.009
+distance,exact,tumour,Region growing,20.0,0.21,0.135,0.425,0.211,0.009
+anywhere,snap,tumour,Otsu,-1.0,0.789,0.774,0.0,0.987,0.0
+anywhere,snap,tumour,k-means,-1.0,0.808,0.796,0.0,0.987,0.0
+anywhere,snap,tumour,Region growing,-1.0,0.788,0.718,0.142,0.987,0.0
+anywhere,exact,tumour,Otsu,-1.0,0.789,0.762,0.0,1.0,0.0
+anywhere,exact,tumour,k-means,-1.0,0.789,0.779,0.0,1.0,0.0
+anywhere,exact,tumour,Region growing,-1.0,0.727,0.302,0.426,1.0,0.0
